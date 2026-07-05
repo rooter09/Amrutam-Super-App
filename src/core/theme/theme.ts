@@ -1,43 +1,44 @@
-import {palette} from './colors';
+import type {Animations} from './animations';
+import {animations} from './animations';
+import type {ColorTokens} from './colors';
+import {darkColors, lightColors} from './colors';
+import type {ElevationLevel, ElevationStyle} from './elevation';
+import {createElevation} from './elevation';
+import type {Radius} from './radius';
+import {radius} from './radius';
+import type {Spacing} from './spacing';
+import {spacing} from './spacing';
+import {typography} from './typography';
+
+export type ColorScheme = 'light' | 'dark';
+export type ThemeMode = ColorScheme | 'system';
 
 export interface Theme {
-  colors: {
-    primary: string;
-    primaryDark: string;
-    background: string;
-    surface: string;
-    text: string;
-    textSecondary: string;
-    border: string;
-    error: string;
-    success: string;
-  };
-  spacing: {xs: number; sm: number; md: number; lg: number; xl: number; xxl: number};
-  radii: {sm: number; md: number; lg: number; full: number};
+  mode: ColorScheme;
+  colors: ColorTokens;
+  spacing: Spacing;
+  radius: Radius;
+  typography: typeof typography;
+  elevation: Record<ElevationLevel, ElevationStyle>;
+  animations: Animations;
 }
 
 export const lightTheme: Theme = {
-  colors: {
-    primary: palette.emerald500,
-    primaryDark: palette.emerald700,
-    background: palette.gray50,
-    surface: '#ffffff',
-    text: palette.gray900,
-    textSecondary: '#6b7280',
-    border: '#e5e7eb',
-    error: palette.error,
-    success: palette.success,
-  },
-  spacing: {xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48},
-  radii: {sm: 4, md: 8, lg: 16, full: 9999},
+  mode: 'light',
+  colors: lightColors,
+  spacing,
+  radius,
+  typography,
+  elevation: createElevation(lightColors.shadow),
+  animations,
 };
 
 export const darkTheme: Theme = {
-  ...lightTheme,
-  colors: {
-    ...lightTheme.colors,
-    background: '#0f172a',
-    surface: '#1e293b',
-    text: '#f1f5f9',
-  },
+  mode: 'dark',
+  colors: darkColors,
+  spacing,
+  radius,
+  typography,
+  elevation: createElevation(darkColors.shadow),
+  animations,
 };
