@@ -8,14 +8,20 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 
 import {queryClient} from '@/infra/queryClient';
 
+import {ToastHost} from '@/core/components';
 import {ThemeProvider} from '@/core/theme';
+
+import {QueryInspectorProvider} from '../devtools';
 
 export function AppProviders({children}: PropsWithChildren): ReactElement {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider>
+            <QueryInspectorProvider>{children}</QueryInspectorProvider>
+            <ToastHost />
+          </ThemeProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
