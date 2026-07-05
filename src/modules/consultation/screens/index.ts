@@ -1,1 +1,1 @@
-export {};
+export {DoctorListScreen} from './DoctorListScreen';
