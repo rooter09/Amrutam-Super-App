@@ -1,5 +1,7 @@
 export const Table = {
   Doctors: 'doctors',
+  DoctorSlots: 'doctor_slots',
+  Reviews: 'reviews',
   Appointments: 'appointments',
   Products: 'products',
   Categories: 'categories',

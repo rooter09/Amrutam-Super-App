@@ -4,7 +4,7 @@ import type {DB, SQLBatchTuple} from '@op-engineering/op-sqlite';
 import {DatabaseError} from '@/infra/errors';
 import {Logger} from '@/infra/logger/Logger';
 
-import {MIGRATION_001, MIGRATION_002, MIGRATION_003} from './migrations';
+import {MIGRATION_001, MIGRATION_002, MIGRATION_003, MIGRATION_004} from './migrations';
 
 interface Migration {
   version: number;
@@ -15,20 +15,49 @@ const MIGRATIONS: Migration[] = [
   {version: 1, sql: MIGRATION_001},
   {version: 2, sql: MIGRATION_002},
   {version: 3, sql: MIGRATION_003},
+  {version: 4, sql: MIGRATION_004},
 ];
 
 const DB_NAME = 'amrutam.db';
 
 let dbInstance: DB | null = null;
 
+const WORD_BOUNDARY_FLAGS = 'gi';
+
+function countWholeWord(text: string, word: string): number {
+  const pattern = new RegExp(`\\b${word}\\b`, WORD_BOUNDARY_FLAGS);
+  return (text.match(pattern) ?? []).length;
+}
+
+/**
+ * Splits a migration file into individual statements on `;`, except inside
+ * `CREATE TRIGGER ... BEGIN ... END;` bodies (which contain their own internal
+ * semicolons) — those are kept as one statement by tracking BEGIN/END balance.
+ */
 function toStatements(sql: string): string[] {
-  return sql
+  const cleaned = sql
     .split('\n')
     .filter(line => !line.trim().startsWith('--'))
-    .join('\n')
-    .split(';')
-    .map(statement => statement.trim())
-    .filter(statement => statement.length > 0);
+    .join('\n');
+
+  const fragments = cleaned.split(';');
+  const statements: string[] = [];
+  let buffer = '';
+  let openBlocks = 0;
+
+  for (const fragment of fragments) {
+    buffer += buffer.length > 0 ? `;${fragment}` : fragment;
+    openBlocks += countWholeWord(fragment, 'BEGIN') - countWholeWord(fragment, 'END');
+
+    if (openBlocks <= 0) {
+      const statement = buffer.trim();
+      if (statement.length > 0) statements.push(statement);
+      buffer = '';
+      openBlocks = 0;
+    }
+  }
+
+  return statements;
 }
 
 function getUserVersion(db: DB): number {
